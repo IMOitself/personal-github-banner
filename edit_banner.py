@@ -1,6 +1,6 @@
 import re
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 
 class EditBanner:
 
@@ -9,7 +9,7 @@ class EditBanner:
         new_file_content = re.sub(regex_pattern, replacement, file_content)
         Path(file_path).write_text(new_file_content, encoding='utf-8')
 
-    
+
     def change_date_to_today(file_path):
         print(f"Editing {Path(file_path).name} date to today...")
         date_today = datetime.now().strftime("%B %d, %Y").lower()
@@ -17,8 +17,37 @@ class EditBanner:
         replacement = rf'\g<1>{date_today}\g<2>'
 
         EditBanner.file_replace_content(file_path, regex_pattern, replacement)
-        
-    
+
+
+    def check_special_date(file_path):
+        # TODO: there is a way to make this better but for now this is good enough.
+        print(f"Checking {Path(file_path).name} for special date...")
+        now = datetime.now()
+        if(not (now.month == 11 and now.day == 29)):
+            # reshow streak section
+            regex_pattern = r'(<div class="col streak-section")[\s\S]*?(>)'
+            replacement = rf'\g<1>\g<2>'
+            EditBanner.file_replace_content(file_path, regex_pattern, replacement)
+
+            # hide birthday section
+            regex_pattern = r'(<div class="col birthday-section")[\s\S]*?(>)'
+            replacement = rf'\g<1> style="display: none"\g<2>'
+            EditBanner.file_replace_content(file_path, regex_pattern, replacement)
+            return
+
+        print(f"Editing {Path(file_path).name} for special date...")
+
+        # hide streak section
+        regex_pattern = r'(<div class="col streak-section")[\s\S]*?(>)'
+        replacement = rf'\g<1> style="display: none"\g<2>'
+        EditBanner.file_replace_content(file_path, regex_pattern, replacement)
+
+        # show birthday section
+        regex_pattern = r'(<div class="col birthday-section")[\s\S]*?(>)'
+        replacement = rf'\g<1>\g<2>'
+        EditBanner.file_replace_content(file_path, regex_pattern, replacement)
+
+
     def change_overall_commits(file_path, overall_commits):
         print(f"Editing {Path(file_path).name} overall commits...")
         # note: i finally learnt how to redo the regex pattern without AI :D
